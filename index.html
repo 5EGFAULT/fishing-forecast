@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d2736">
 <title>Tide &amp; bite · fishing forecast for the Casablanca coast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:dark; /* always dark: light-dark() below always resolves to its second value */
 --bg:light-dark(#f2f4f4,#0e1113);--card:light-dark(#fff,#161a1d);--ink:light-dark(#14191c,#e8edef);--ink2:light-dark(#4a5459,#a8b2b7);--mute:light-dark(#6f7a80,#7d898f);
 --line:light-dark(rgba(20,25,28,.10),rgba(232,237,239,.10));--cell:light-dark(#e6eaeb,#232a2e);
 --acc:light-dark(#d9541f,#ff7a45);--acc-ink:light-dark(#a93c10,#ff9466);--bad:light-dark(#a8362b,#e3867a);
---sea:light-dark(#1d5476,#86bcdc);--seaf:light-dark(rgba(29,84,118,.12),rgba(134,188,220,.14));--night:light-dark(rgba(20,25,28,.055),rgba(0,0,0,.32));
---deep:#0d2736;--deep2:#163a4f;--foam:#e9f1f5;--foam2:#a9c3d1}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+--sea:light-dark(#1d5476,#86bcdc);--seaf:light-dark(rgba(29,84,118,.12),rgba(134,188,220,.14));--night:light-dark(rgba(20,25,28,.055),rgba(0,0,0,.32));}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
@@ -23,16 +23,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 
-.top{background:var(--deep);color:var(--foam)}
+.top{border-bottom:1px solid var(--line)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px}
 .brand{font:600 20px "Barlow Semi Condensed",sans-serif;margin-right:auto}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.spotb{order:2;width:100%;display:flex;align-items:center;gap:12px;border:0;background:var(--deep2);color:#fff;border-radius:12px;padding:8px 12px 8px 16px;min-height:52px;text-align:left;transition:background-color .15s}
-.spotb:hover{background:#1c4660}
+.spotb{order:2;width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px 8px 16px;min-height:52px;text-align:left;transition:background-color .15s}
+.spotb:hover{background:var(--cell)}
 .spotb span{display:grid;line-height:1.25;margin-right:auto}
-.spotb small{font-size:13px;color:var(--foam2)}
+.spotb small{font-size:13px;color:var(--mute)}
 .spotb b{font-weight:500;font-size:17px}
-.spotb .ic{color:var(--foam2)}
+.spotb .ic{color:var(--mute)}
 #picker{border:0;padding:0;background:var(--card);color:var(--ink);width:min(480px,calc(100vw - 32px));max-width:none;max-height:min(680px,calc(100dvh - 64px));overflow:auto;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
 #picker::backdrop{background:rgba(8,20,28,.55)}
 .pk{padding:16px 20px 24px;display:grid;gap:8px}
@@ -53,40 +53,56 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pl small{font-size:14px;color:var(--mute)}
 .pl button[aria-current] .ic{color:var(--sea)}
 .pl p{padding:8px 12px;color:var(--mute);font-size:15px}
-.ghost{order:1;border:1px solid rgba(233,241,245,.22);background:none;color:var(--foam);border-radius:10px;padding:8px 16px;min-height:44px;transition:background-color .15s}
-.ghost:hover{background:var(--deep2)}
-#status{order:3;width:100%;font-size:13px;color:var(--foam2)}
+.ghost{order:1;border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:8px 16px;min-height:44px;transition:background-color .15s}
+.ghost:hover{background:var(--cell)}
+#status{order:3;width:100%;font-size:13px;color:var(--mute)}
 @media(min-width:700px){.spotb{order:1;width:auto;min-width:280px}.ghost{order:2}}
 
-.hero{background:var(--deep);color:var(--foam);padding:16px 0 40px}
+.hero{padding:24px 0 40px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;grid-template-areas:"pick" "ov" "list"}
-.hp{grid-area:pick}.hov{grid-area:ov}.hl{grid-area:list}
-@media(min-width:900px){.hgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 48px;grid-template-areas:"pick ov" "list ov";align-items:start}}
-.k{color:var(--foam2);font-size:15px;margin-bottom:8px}
-#pick{font-size:clamp(36px,6vw,52px);color:#fff}
-#pick em{font-style:normal;color:#ff8a5c}
-.why{margin-top:16px;display:grid;gap:4px;max-width:56ch}
-.why .sc{font-size:17px;font-weight:500;color:#fff}
-.why p{color:var(--foam2)}
-.hl h3{font-size:18px;color:#fff;margin-bottom:4px}
-.hl section+section,#moreS+#skip section{margin-top:24px}
+.pc{grid-area:pick}.hov{grid-area:ov}.hl{grid-area:list}
+@media(min-width:900px){.hgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px 48px;grid-template-areas:"pick ov" "list list";align-items:start}
+  .hl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}.hl section+section{margin-top:0}}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.k{color:var(--mute);font-size:14px;margin-bottom:8px}
+#pick{font-size:clamp(30px,5vw,40px);font-weight:500;line-height:1.08}
+#pick .tm{display:block;color:var(--acc);font-size:1.3em;margin-top:4px}
+.kf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px;margin:20px 0 0}
+.kf dt{font-size:13px;color:var(--mute)}
+.kf dd{margin:0;font-size:20px;font-weight:500}
+svg.tide.pt{height:150px;margin-top:20px}
+.tide .win{fill:var(--acc);opacity:.13}.tide .wl{fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rs{color:var(--ink2);font-size:15px;margin-top:12px}
+.pa{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.pri{border:0;background:var(--ink);color:var(--bg);font-weight:500;border-radius:10px;padding:0 20px;min-height:44px;transition:opacity .15s}
+.pri:hover{opacity:.88}
+.pa .shr{min-height:44px;padding:0 16px;font-size:15px}
+@media(max-width:420px){.kf{grid-template-columns:repeat(2,minmax(0,1fr))}.pc{padding:20px}}
+.hl h3,.ovh h2{font-size:20px;font-weight:500;margin-bottom:4px}
+.hl section+section{margin-top:32px}
 .picks{list-style:none;margin:0;padding:0}
-.picks li,.skip p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-top:1px solid rgba(233,241,245,.12);font-size:15px;color:var(--foam2)}
-.picks b,.skip b{font-weight:500;color:#fff;font-size:16px}
-.picks strong{font-weight:600;color:#ff8a5c}
-.picks span,.skip span{grid-column:1/-1}
-.skip .ok{color:#cfe3ee}
+.picks li{border-top:1px solid var(--line)}
+.picks button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;border:0;background:none;text-align:left;padding:12px 0;font-size:15px;color:var(--ink2)}
+.picks b{font-weight:500;color:var(--ink);font-size:16px;transition:color .15s}
+.picks button:hover b{color:var(--acc-ink)}
+.picks .sc{font-weight:500;color:var(--ink)}
+.picks .tg{font-size:14px}.picks .tg.bad{color:var(--bad)}
+.picks .ln{grid-column:1/-1;color:var(--mute)}
+.picks .sh{grid-column:1/-1;color:var(--sea)}
 
-.ovh{display:flex;justify-content:space-between;color:var(--foam2);font-size:14px;margin:0 8px 4px}
-.ov{display:grid;gap:4px}
-.ov button{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.4em 6.8em;gap:12px;align-items:center;border:0;background:none;color:var(--foam);text-align:left;padding:8px;border-radius:8px;min-height:44px;transition:background-color .15s}
-.ov button:hover{background:var(--deep2)}
-.ov .tr{height:10px;background:rgba(233,241,245,.09);border-radius:5px;overflow:hidden}
-.ov .fl{display:block;height:100%;border-radius:5px;background:var(--foam2)}
-.ov .fl.go{background:#ff7a45}
-.ov .fl.warn,.ov .fl.no{background:repeating-linear-gradient(135deg,#ffb39a 0 4px,transparent 4px 8px)}
-.ov small{font-size:14px;color:var(--foam2)}
-.ov .n{font-weight:600;text-align:right}
+.ovh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.ovh span{font-size:13px;color:var(--mute)}
+.ov{display:grid;gap:2px;margin:0 -8px}
+.ov button{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2em 6.6em;gap:12px;align-items:center;border:0;background:none;color:var(--ink);text-align:left;padding:8px;border-radius:8px;min-height:44px;transition:background-color .15s}
+.ov button:hover{background:var(--card)}
+.ov .dn{color:var(--ink2)}
+.ov .tr{height:8px;background:var(--cell);border-radius:4px;overflow:hidden}
+.ov .fl{display:block;height:100%;border-radius:4px;background:color-mix(in oklab,var(--ink) 55%,transparent)}
+.ov .fl.fair,.ov .fl.slow{background:color-mix(in oklab,var(--ink) 28%,transparent)}
+.ov .fl.top{background:var(--acc)}
+.ov .fl.warn,.ov .fl.no{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,transparent 3px 7px)}
+.ov small{font-size:14px;color:var(--ink2)}.ov small.warn,.ov small.no{color:var(--bad)}
+.ov .n{font-weight:500;text-align:right}
 
 main{padding-block:24px 32px;display:grid;gap:16px}
 .key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute)}
@@ -172,13 +188,13 @@ footer a{color:var(--ink2)}
 </div></dialog>
 
 <section class="hero"><div class="wrap hgrid">
-  <div class="hp">
-    <p class="k" id="pickK">Best time to go</p>
+  <article class="pc">
+    <p class="k" id="pickK">Best window</p>
     <h1 id="pick">Reading the tide…</h1>
-    <div class="why" id="pickWhy"></div>
-  </div>
+    <div id="pickWhy"></div>
+  </article>
   <div class="hov">
-    <div class="ovh"><span>Next days</span><span>Best 3-hour score</span></div>
+    <div class="ovh"><h2 id="ovT">Next days</h2><span>Best 3 hours</span></div>
     <div class="ov" id="ov"></div>
   </div>
   <div class="hl">
@@ -437,18 +453,25 @@ function render(){
   const now=Date.now(),{days}=D;
   if(!days.length)return noData('No forecast data for this place');
   const wins=days.flatMap(d=>d.best.map(w=>({...w,d}))).filter(w=>w.b>now&&w.mean>=50).sort((a,b)=>b.mean-a.mean);
-  $('pickK').textContent=`Best time to go at ${cur().name}, next ${days.length} days`;
+  const today=new Date(now+D.off).toISOString().slice(0,10),pd=wins[0]?.d.day;
+  $('pickK').textContent=`Best window in the next ${days.length} days`;
+  $('ovT').textContent=`Next ${days.length} days`;
   if(wins.length){const w=wins[0];
-    $('pick').innerHTML=`${esc(dname(w.d.day,{weekday:'long',day:'numeric',month:'short'}))}<br><em>${hm(w.a)}–${hm(w.b)}</em>`;
-    $('pickWhy').innerHTML=`<p class="sc">Score ${w.mean} · fish activity ${actWord(w.act).toLowerCase()}</p><p>${esc(cap(why(w)))} · ${esc(cond(w))}</p>`;
-    $('more').innerHTML=wins.slice(1,5).map(w=>`<li><b>${esc(dname(w.d.day))} · ${hm(w.a)}–${hm(w.b)}</b><strong>${w.mean}</strong><span>Fish activity ${actWord(w.act).toLowerCase()} · ${esc(why(w))}</span></li>`).join('');
+    $('pick').innerHTML=`${esc(dname(w.d.day,{weekday:'long',day:'numeric',month:'short'}))}<span class="tm">${hm(w.a)}–${hm(w.b)}</span>`;
+    $('pickWhy').innerHTML=`<dl class="kf"><div><dt>Score</dt><dd>${w.mean}</dd></div><div><dt>Fish activity</dt><dd>${actWord(w.act)}</dd></div><div><dt>Waves</dt><dd>${w.wave.toFixed(1)} m</dd></div><div><dt>Wind</dt><dd>${Math.round(w.wind)} kn</dd></div></dl>
+      <svg class="tide pt" data-i="${days.indexOf(w.d)}" data-a="${w.a}" data-b="${w.b}" role="img" aria-label="Tide that day, best window marked"></svg>
+      <p class="rs">${esc(cap(why(w)))}</p>
+      <div class="pa"><button class="pri" data-go="${w.d.day}">Open the day</button><button class="shr" data-share="${w.d.day}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button></div>`;
+    $('more').innerHTML=wins.slice(1,5).map(w=>`<li><button data-go="${w.d.day}"><b>${esc(dname(w.d.day))} · ${hm(w.a)}–${hm(w.b)}</b><span class="sc">${w.mean}</span><span class="ln">${esc(cap(why(w)))}</span></button></li>`).join('');
     $('moreS').hidden=wins.length<2;
-  }else{$('pick').textContent='No good window ahead';$('pickWhy').textContent='Conditions stay poor across the forecast. Check again tomorrow.';$('moreS').hidden=true}
-  const rough=days.filter(d=>d.roughH>=8),slowD=days.filter(d=>verdict(d)[1]=='slow');
-  $('skip').innerHTML=(rough.length?`<section><h3>Too rough for the open coast</h3>`+rough.map(d=>`<p><b>${esc(dname(d.day))}</b><span>${esc(cap(riskTxt(d)))}</span><span class="ok">${d.shelterBest?`Sheltered spot: ${esc(shelTxt(d.shelterBest))}`:'Sheltered spots look poor too'}</span></p>`).join('')+'</section>':'')
-    +(slowD.length?`<section><h3>Slow fishing</h3>`+slowD.map(d=>`<p><b>${esc(dname(d.day))}</b><span>Safe, but fish are slow: ${esc(d.slowWhy.length?d.slowWhy.join(', '):'low activity')}. Best 3 hours score ${d.best3}</span></p>`).join('')+'</section>':'');
-  $('ov').innerHTML=days.map(d=>{const [v,c]=verdict(d);
-    return `<button data-go="${d.day}"><span>${esc(dname(d.day,{weekday:'short',day:'numeric'}))}</span><span class="tr"><span class="fl ${c}" style="width:${c=='warn'?d.shelter3:d.best3}%"></span></span><span class="n">${c=='warn'?d.shelter3:d.best3}</span><small>${verdict(d)[2]}</small></button>`}).join('');
+  }else{$('pick').textContent='No good window ahead';$('pickWhy').innerHTML='<p class="rs">Conditions stay poor across the forecast. Check again tomorrow.</p>';$('moreS').hidden=true}
+  const watch=days.filter(d=>d.roughH>=8||verdict(d)[1]=='slow');
+  $('skip').innerHTML=watch.length?`<section><h3>Rough or slow days</h3><ul class="picks">`+watch.map(d=>{const [,c,short]=verdict(d),rough=d.roughH>=8;
+    return `<li><button data-go="${d.day}"><b>${esc(dname(d.day))}</b><span class="tg ${rough?'bad':''}">${short}</span>`
+      +(rough?`<span class="ln">${esc(cap(riskTxt(d)))}</span><span class="sh">${d.shelterBest?`Sheltered spot ${esc(shelTxt(d.shelterBest))}`:'Sheltered spots look poor too'}</span>`
+             :`<span class="ln">Safe, but fish are slow: ${esc(d.slowWhy.length?d.slowWhy.join(', '):'low activity')}</span>`)+`</button></li>`}).join('')+'</ul></section>':'';
+  $('ov').innerHTML=days.map(d=>{const [,c,short]=verdict(d),n=c=='warn'?d.shelter3:d.best3,fl=d.day==pd?'top':c==''?'fair':c;
+    return `<button data-go="${d.day}"><span class="dn">${d.day==today?'Today':esc(dname(d.day,{weekday:'short',day:'numeric'}))}</span><span class="tr"><span class="fl ${fl}" style="width:${n}%"></span></span><span class="n">${n}</span><small class="${c}">${short}</small></button>`}).join('');
   $('days').innerHTML=`<div class="key">${[['Low',40],['Average',57],['High',72],['Very high',88]].map(([t,a])=>`<span><i style="background:${actBg(a)}"></i>${t} activity</span>`).join('')}<span><i style="background:${cellBg(85)}"></i>Worth going</span><span><i class="rh"></i>Rough, risky on rocks</span><span><i class="uh"></i>Dangerous on open coast</span></div>`+days.map((d,n)=>{const [v,c]=verdict(d);
     return `<article class="day" id="d${d.day}">
       <div class="dh"><h2>${esc(dname(d.day,{weekday:'long',day:'numeric',month:'long'}))}</h2><div class="dhr"><span class="verdict ${c}"><i></i>${v} · ${c=='warn'?d.shelter3:d.best3}</span><button class="shr" data-share="${d.day}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button></div></div>
@@ -489,11 +512,13 @@ function drawTide(svg){
   const W=svg.clientWidth||600,Hh=svg.clientHeight||180,pt=34,pb=30,now=Date.now();
   const x=ms=>Math.max(0,Math.min(W,(ms-d.start)/864e5*W)),y=v=>pt+(D.smax-v)/(D.smax-D.smin)*(Hh-pt-pb);
   let s=`<rect class="night" x="0" y="0" width="${x(d.sr)}" height="${Hh}"/><rect class="night" x="${x(d.ss)}" y="0" width="${W-x(d.ss)}" height="${Hh}"/>`;
+  if(svg.dataset.a){const a=+svg.dataset.a,b=+svg.dataset.b;s+=`<rect class="win" x="${x(a)}" y="0" width="${x(b)-x(a)}" height="${Hh}"/>`}
   s+=d.periods.map(p=>`<rect class="${p.major?'maj':'min'}" x="${x(p.a)}" y="4" width="${Math.max(2,x(p.b)-x(p.a))}" height="6" rx="3"><title>${p.k} ${hm(p.ms)}</title></rect>`).join('');
   const pts=d.curve.map(h=>`${x(h.ms).toFixed(1)},${y(h.sea).toFixed(1)}`);
   s+=`<path class="area" d="M${pts[0].split(',')[0]},${Hh} L${pts.join(' L')} L${pts.at(-1).split(',')[0]},${Hh} Z"/><path class="ln" d="M${pts.join(' L')}"/>`;
+  if(svg.dataset.a){const w=d.curve.filter(h=>h.ms>=+svg.dataset.a&&h.ms<=+svg.dataset.b);if(w.length>1)s+=`<path class="wl" d="M${w.map(h=>`${x(h.ms).toFixed(1)},${y(h.sea).toFixed(1)}`).join(' L')}"/>`}
   if(now>d.start&&now<d.end)s+=`<line class="now" x1="${x(now)}" x2="${x(now)}" y1="14" y2="${Hh}"/>`;
-  for(const e of d.ext){const ex=x(e.ms),ey=y(e.h),tx=Math.max(34,Math.min(W-34,ex)),ty=e.type=='H'?ey-10:ey+20;
+  for(const e of d.ext){const ex=x(e.ms),ey=y(e.h),tx=Math.max(46,Math.min(W-46,ex)),ty=e.type=='H'?ey-10:ey+20;
     s+=`<circle class="dot" cx="${ex}" cy="${ey}" r="4"/><text class="ex" x="${tx}" y="${ty}" text-anchor="middle">${hm(e.ms)} · ${(e.h+DATUM).toFixed(1)} m</text>`}
   svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=s;
 }
@@ -512,7 +537,7 @@ document.addEventListener('click',e=>{
 });
 
 function noData(msg){
-  $('pickK').textContent=cur().name;$('pick').textContent=msg;$('pickWhy').textContent='Pick a place on the coast, or another spot.';
+  $('pickK').textContent=cur().name;$('pick').textContent=msg;$('pickWhy').innerHTML='<p class="rs">Pick a place on the coast, or another spot.</p>';
   $('moreS').hidden=true;$('skip').innerHTML='';$('ov').innerHTML='';$('days').innerHTML='';
 }
 const CHECK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -565,7 +590,7 @@ async function load(){
   D=build(data.wx,data.mar);render();
   if(wantDay){$('d'+wantDay)?.scrollIntoView();wantDay=null}
   const age=Math.round((Date.now()-data.at)/6e4);
-  $('status').textContent=`${s.name} · updated ${age<2?'just now':age<120?age+' min ago':Math.round(age/60)+' h ago'}${age>=2?' (offline copy)':''} · all times GMT${s.custom?' · tides calibrated for Casablanca, a rough guide here':''}`;
+  $('status').textContent=`Updated ${age<2?'just now':age<120?age+' min ago':Math.round(age/60)+' h ago'}${age>=2?' (offline copy)':''} · all times GMT${s.custom?' · tides calibrated for Casablanca, a rough guide here':''}`;
 }
 $('refresh').onclick=load;
 
