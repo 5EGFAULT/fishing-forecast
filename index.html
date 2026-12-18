@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d2736">
+<meta name="theme-color" content="#0e1113">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tide &amp; bite">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Casablanca fishing forecast · tides, waves, fish activity</title>
 <meta name="description" content="9-day shore fishing forecast for Casablanca, Hassan II Mosque, Aïn Gueddid, Mohammedia and Bouznika: tide times, fish activity, waves, wind, rain and the best hours to fish.">
 <link rel="canonical" href="https://5egfault.github.io/fishing-forecast/">
@@ -44,7 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 
-.top{border-bottom:1px solid var(--line)}
+.top{border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px}
 .brand{font:600 20px "Barlow Semi Condensed",sans-serif;margin:0 auto 0 0;line-height:1.2}
 .brand span{font:400 15px Barlow,sans-serif;color:var(--mute);margin-left:8px}
@@ -193,7 +198,7 @@ svg.tide{display:block;width:100%;height:180px}
 .lg .sw{display:inline-block;width:16px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .lg .verdict{color:var(--ink);gap:6px}
 .lg td.note{white-space:normal;font-weight:400;font-size:14px;color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:20px 0 40px;font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:20px 0 calc(40px + env(safe-area-inset-bottom));font-size:14px;color:var(--mute)}
 footer a{color:var(--ink2)}
 .err{background:var(--card);border:1px solid var(--bad);border-radius:12px;padding:16px;color:var(--ink)}
 
@@ -635,6 +640,7 @@ $('refresh').onclick=load;
 })();
 
 paintPicker();load();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
