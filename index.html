@@ -96,6 +96,9 @@ main{padding-block:24px 32px;display:grid;gap:16px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 24px 24px;scroll-margin-top:16px}
 .dh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-bottom:16px}
 .dh h2{font-size:28px}
+.dhr{display:flex;align-items:center;gap:12px}
+.shr{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-size:14px;color:var(--ink2);transition:background-color .15s}
+.shr:hover{background:var(--cell)}
 .verdict{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--ink2)}
 .verdict i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .verdict.go i{background:var(--acc)}.verdict.no i,.verdict.warn i{background:var(--bad)}.verdict.slow i{background:var(--mute)}
@@ -249,7 +252,7 @@ footer a{color:var(--ink2)}
 {
 // west to east; the wave model grid is ~8 km, so the three Casablanca spots share one sea point
 const SPOTS={
-  aindiab:{name:'Aïn Diab',note:'West Casablanca corniche · same sea data as Casablanca',lat:33.595,lon:-7.69,mlat:33.6,mlon:-7.7},
+  aingueddid:{name:'Aïn Gueddid',note:'عين قديد · toward Dar Bouazza · same sea data as Casablanca',lat:33.56,lon:-7.735,mlat:33.565,mlon:-7.74},
   hassan2:{name:'Hassan II Mosque',note:'Rocks below the mosque · same sea data as Casablanca',lat:33.608,lon:-7.633,mlat:33.62,mlon:-7.64},
   casablanca:{name:'Casablanca',note:'City and port',lat:33.6,lon:-7.62,mlat:33.62,mlon:-7.63},
   mohammedia:{name:'Mohammedia',note:'25 km northeast of Casablanca',lat:33.705,lon:-7.39,mlat:33.71,mlon:-7.39},
@@ -264,7 +267,19 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let recent=store.get('ff:recent')||[];
 const spotOf=k=>SPOTS[k]||recent.find(r=>r.id==k), cur=()=>spotOf(spot);
-let spot=store.get('ff:spot')||'bouznika'; if(!spotOf(spot))spot='bouznika';
+let spot=store.get('ff:spot')||'hassan2'; if(!spotOf(spot))spot='hassan2';
+const P=new URLSearchParams(location.search);
+let wantDay=/^\d{4}-\d{2}-\d{2}$/.test(P.get('day')||'')?P.get('day'):null;
+{const k=P.get('spot')||'',m=/^@(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(k);
+  if(m&&!spotOf(k)&&Math.abs(+m[1])<=90&&Math.abs(+m[2])<=180) // shared searched place
+    recent=[{id:k,name:(P.get('name')||'Shared place').slice(0,60),note:(P.get('note')||'').slice(0,80),lat:+m[1],lon:+m[2],mlat:+m[1],mlon:+m[2],custom:1},...recent].slice(0,6);
+  if(spotOf(k)){spot=k;store.set('ff:spot',k);store.set('ff:recent',recent)}}
+function syncURL(day){
+  const s=cur(),q=new URLSearchParams({spot});
+  if(s.custom){q.set('name',s.name);if(s.note)q.set('note',s.note)}
+  if(day)q.set('day',day);
+  history.replaceState(null,'','?'+q);
+}
 let D=null;
 
 // ---------- astronomy ----------
@@ -436,7 +451,7 @@ function render(){
     return `<button data-go="${d.day}"><span>${esc(dname(d.day,{weekday:'short',day:'numeric'}))}</span><span class="tr"><span class="fl ${c}" style="width:${c=='warn'?d.shelter3:d.best3}%"></span></span><span class="n">${c=='warn'?d.shelter3:d.best3}</span><small>${verdict(d)[2]}</small></button>`}).join('');
   $('days').innerHTML=`<div class="key">${[['Low',40],['Average',57],['High',72],['Very high',88]].map(([t,a])=>`<span><i style="background:${actBg(a)}"></i>${t} activity</span>`).join('')}<span><i style="background:${cellBg(85)}"></i>Worth going</span><span><i class="rh"></i>Rough, risky on rocks</span><span><i class="uh"></i>Dangerous on open coast</span></div>`+days.map((d,n)=>{const [v,c]=verdict(d);
     return `<article class="day" id="d${d.day}">
-      <div class="dh"><h2>${esc(dname(d.day,{weekday:'long',day:'numeric',month:'long'}))}</h2><span class="verdict ${c}"><i></i>${v} · ${c=='warn'?d.shelter3:d.best3}</span></div>
+      <div class="dh"><h2>${esc(dname(d.day,{weekday:'long',day:'numeric',month:'long'}))}</h2><div class="dhr"><span class="verdict ${c}"><i></i>${v} · ${c=='warn'?d.shelter3:d.best3}</span><button class="shr" data-share="${d.day}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Share</span></button></div></div>
       <dl class="facts">
         <div><dt>Fish activity</dt><dd>${actWord(d.act3)}</dd></div>
         <div><dt>Tide range</dt><dd>${d.range.toFixed(1)} m <small>coef ≈${d.coef}, ${coefWord(d.coef)}</small></dd></div>
@@ -485,6 +500,11 @@ function drawTide(svg){
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.share){syncURL(b.dataset.share);const url=location.href,t=b.querySelector('span');
+    if(navigator.share)navigator.share({title:`Fishing at ${cur().name}`,url}).catch(()=>{});
+    else{const say=m=>{t.textContent=m;setTimeout(()=>t.textContent='Share',3000)};
+      if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>say('Link copied'),()=>say('Copy the address bar'));else say('Copy the address bar')}}
+  if(b.dataset.go)syncURL(b.dataset.go);
   if(b.dataset.go)$('d'+b.dataset.go)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   if(b.dataset.h!=null){const d=D.days[+b.dataset.d],h=d.hours[+b.dataset.h];
     b.closest('.day').querySelectorAll('.strip [aria-pressed]').forEach(x=>x.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');
@@ -504,7 +524,7 @@ function paintPicker(){
   $('rec').innerHTML=recent.map(r=>item(`data-spot="${esc(r.id)}"`,r.name,r.note,r.id==spot)).join('');
   $('recS').hidden=!recent.length;
 }
-function choose(k){spot=k;store.set('ff:spot',k);$('picker').close();paintPicker();load()}
+function choose(k){spot=k;store.set('ff:spot',k);syncURL();$('picker').close();paintPicker();load()}
 async function search(q){
   const n=++qSeq;$('res').innerHTML='<li><p>Searching…</p></li>';
   try{
@@ -536,13 +556,14 @@ async function load(){
     const [wx,mar]=await Promise.all([
       getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,precipitation_probability,weather_code,cloud_cover&daily=sunrise,sunset&wind_speed_unit=kn${tz}`),
       getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.mlat}&longitude=${s.mlon}&hourly=wave_height,wave_period,sea_level_height_msl,sea_surface_temperature${tz}`)]);
-    if(!mar.hourly.wave_height.some(v=>v!=null)){recent=recent.filter(r=>r.id!=spot);store.set('ff:recent',recent);$('status').textContent=s.name;return noData('No sea data here')}
+    if(!mar.hourly.wave_height.some(v=>v!=null)){store.set('ff:recent',recent.filter(r=>r.id!=spot));$('status').textContent=s.name;return noData('No sea data here')}
     data={wx,mar,at:Date.now()};store.set('ff:'+spot,data);
   }catch(err){
     data=store.get('ff:'+spot);
     if(!data){$('status').textContent='';$('days').innerHTML=`<p class="err">Could not load the forecast (${esc(err.message)}). Check your connection and press Refresh.</p>`;return}
   }
   D=build(data.wx,data.mar);render();
+  if(wantDay){$('d'+wantDay)?.scrollIntoView();wantDay=null}
   const age=Math.round((Date.now()-data.at)/6e4);
   $('status').textContent=`${s.name} · updated ${age<2?'just now':age<120?age+' min ago':Math.round(age/60)+' h ago'}${age>=2?' (offline copy)':''} · all times GMT${s.custom?' · tides calibrated for Casablanca, a rough guide here':''}`;
 }
