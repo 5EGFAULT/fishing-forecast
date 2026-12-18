@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fishing forecast · Bouznika &amp; Casablanca</title>
+<title>Tide &amp; bite · fishing forecast for the Casablanca coast</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -26,13 +26,37 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .top{background:var(--deep);color:var(--foam)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:12px}
 .brand{font:600 20px "Barlow Semi Condensed",sans-serif;margin-right:auto}
-.seg{order:2;width:100%;display:flex;background:var(--deep2);border-radius:12px;padding:4px}
-.seg button{flex:1;border:0;background:none;color:var(--foam2);padding:8px 12px;line-height:1.2;border-radius:8px;min-height:44px;transition:background-color .15s,color .15s}
-.seg button[aria-pressed=true]{background:var(--foam);color:var(--deep);font-weight:500}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.spotb{order:2;width:100%;display:flex;align-items:center;gap:12px;border:0;background:var(--deep2);color:#fff;border-radius:12px;padding:8px 12px 8px 16px;min-height:52px;text-align:left;transition:background-color .15s}
+.spotb:hover{background:#1c4660}
+.spotb span{display:grid;line-height:1.25;margin-right:auto}
+.spotb small{font-size:13px;color:var(--foam2)}
+.spotb b{font-weight:500;font-size:17px}
+.spotb .ic{color:var(--foam2)}
+#picker{border:0;padding:0;background:var(--card);color:var(--ink);width:min(480px,calc(100vw - 32px));max-width:none;max-height:min(680px,calc(100dvh - 64px));overflow:auto;border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.28)}
+#picker::backdrop{background:rgba(8,20,28,.55)}
+.pk{padding:16px 20px 24px;display:grid;gap:8px}
+.pkh{display:flex;align-items:center;justify-content:space-between}
+.pkh h2{font-size:22px}
+.pkx{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--ink2);margin-right:-12px;transition:background-color .15s}
+.pkx:hover{background:var(--cell)}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--mute)}
+.srch:focus-within{outline:2px solid var(--acc);outline-offset:-1px}
+.srch input{flex:1;border:0;background:none;color:var(--ink);font:inherit;height:44px;outline:none}
+.pls{font-size:13px;color:var(--mute);margin-top:12px}
+.pl{list-style:none;margin:0 -12px;padding:0}
+.pl button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:8px 12px;border-radius:10px;min-height:52px;transition:background-color .15s}
+.pl button:hover{background:var(--cell)}
+.pl button[aria-current]{background:var(--seaf)}
+.pl span{display:grid;margin-right:auto;line-height:1.3}
+.pl b{font-weight:500}
+.pl small{font-size:14px;color:var(--mute)}
+.pl button[aria-current] .ic{color:var(--sea)}
+.pl p{padding:8px 12px;color:var(--mute);font-size:15px}
 .ghost{order:1;border:1px solid rgba(233,241,245,.22);background:none;color:var(--foam);border-radius:10px;padding:8px 16px;min-height:44px;transition:background-color .15s}
 .ghost:hover{background:var(--deep2)}
 #status{order:3;width:100%;font-size:13px;color:var(--foam2)}
-@media(min-width:700px){.seg{order:1;width:auto}.seg button{flex:none}.ghost{order:2}}
+@media(min-width:700px){.spotb{order:1;width:auto;min-width:280px}.ghost{order:2}}
 
 .hero{background:var(--deep);color:var(--foam);padding:16px 0 40px}
 .hgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;grid-template-areas:"pick" "ov" "list"}
@@ -124,16 +148,25 @@ footer a{color:var(--ink2)}
 
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.wrap{padding:0 16px}.day{padding:16px}.dh h2{font-size:24px}svg.tide{height:160px}.ov button{grid-template-columns:4.4em minmax(0,1fr) 2em 6.6em;gap:8px;padding:8px 4px}}
+@media(max-width:520px){#picker{width:100vw;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:88dvh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
   <span class="brand">Tide &amp; bite</span>
-  <div class="seg" role="group" aria-label="Spot" id="spots"></div>
+  <button class="spotb" id="spotBtn" aria-haspopup="dialog"><span><small>Spot</small><b id="spotName">…</b></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <button class="ghost" id="refresh">Refresh</button>
   <p id="status">Loading forecast…</p>
 </div></header>
+
+<dialog id="picker" aria-labelledby="pkT"><div class="pk">
+  <div class="pkh"><h2 id="pkT">Choose a spot</h2><button class="pkx" id="pkX" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <label class="srch"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search a coastal town or beach" autocomplete="off" aria-label="Search places"></label>
+  <ul class="pl" id="res" aria-live="polite"></ul>
+  <p class="pls">Casablanca coast</p><ul class="pl" id="pre"></ul>
+  <div id="recS" hidden><p class="pls">Recent searches</p><ul class="pl" id="rec"></ul></div>
+</div></dialog>
 
 <section class="hero"><div class="wrap hgrid">
   <div class="hp">
@@ -214,10 +247,13 @@ footer a{color:var(--ink2)}
 
 <script>
 {
+// west to east; the wave model grid is ~8 km, so the three Casablanca spots share one sea point
 const SPOTS={
-  bouznika:{name:'Bouznika',lat:33.79,lon:-7.16,mlat:33.82,mlon:-7.17},
-  casablanca:{name:'Casablanca',lat:33.6,lon:-7.62,mlat:33.62,mlon:-7.63},
-  hassan2:{name:'Hassan II Mosque',lat:33.608,lon:-7.633,mlat:33.62,mlon:-7.64}
+  aindiab:{name:'Aïn Diab',note:'West Casablanca corniche · same sea data as Casablanca',lat:33.595,lon:-7.69,mlat:33.6,mlon:-7.7},
+  hassan2:{name:'Hassan II Mosque',note:'Rocks below the mosque · same sea data as Casablanca',lat:33.608,lon:-7.633,mlat:33.62,mlon:-7.64},
+  casablanca:{name:'Casablanca',note:'City and port',lat:33.6,lon:-7.62,mlat:33.62,mlon:-7.63},
+  mohammedia:{name:'Mohammedia',note:'25 km northeast of Casablanca',lat:33.705,lon:-7.39,mlat:33.71,mlon:-7.39},
+  bouznika:{name:'Bouznika',note:'Between Mohammedia and Rabat',lat:33.79,lon:-7.16,mlat:33.82,mlon:-7.17}
 };
 const DATUM=2.5; // model MSL -> tides4fishing chart datum (MLLW), fitted on Dec 2026 tables
 const HR=36e5, R=Math.PI/180;
@@ -226,7 +262,9 @@ const TSHIFT=28/60; // model tide runs ~28 min early vs the tides4fishing Casabl
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let spot=store.get('ff:spot')||'bouznika'; if(!SPOTS[spot])spot='bouznika';
+let recent=store.get('ff:recent')||[];
+const spotOf=k=>SPOTS[k]||recent.find(r=>r.id==k), cur=()=>spotOf(spot);
+let spot=store.get('ff:spot')||'bouznika'; if(!spotOf(spot))spot='bouznika';
 let D=null;
 
 // ---------- astronomy ----------
@@ -320,7 +358,7 @@ function build(wx,mar){
     wave:M.wave_height[j],per:M.wave_period[j],sea:M.sea_level_height_msl[j],sst:M.sea_surface_temperature[j]}});
   const raw=all.map(h=>h.sea);
   all.forEach((h,i)=>{if(raw[i]!=null&&raw[i-1]!=null)h.sea=raw[i]+(raw[i-1]-raw[i])*TSHIFT});
-  const ext=extremes(all), s=SPOTS[spot];
+  const ext=extremes(all), s=cur();
   const periods=moonPeriods(all[0].ms-12*HR,all.at(-1).ms+12*HR,s.lat,s.lon);
   const sun=new Map(wx.daily.time.map((d,i)=>[d,{sr:Date.parse(wx.daily.sunrise[i]+'Z')-off,ss:Date.parse(wx.daily.sunset[i]+'Z')-off}]));
   const ok=h=>h.sea!=null&&h.wave!=null&&h.wind!=null;
@@ -382,9 +420,9 @@ const cellBg=s=>`color-mix(in oklab, var(--acc) ${Math.max(0,Math.min(100,(s-25)
 
 function render(){
   const now=Date.now(),{days}=D;
-  if(!days.length){$('pick').textContent='No forecast data';return}
+  if(!days.length)return noData('No forecast data for this place');
   const wins=days.flatMap(d=>d.best.map(w=>({...w,d}))).filter(w=>w.b>now&&w.mean>=50).sort((a,b)=>b.mean-a.mean);
-  $('pickK').textContent=`Best time to go at ${SPOTS[spot].name}, next ${days.length} days`;
+  $('pickK').textContent=`Best time to go at ${cur().name}, next ${days.length} days`;
   if(wins.length){const w=wins[0];
     $('pick').innerHTML=`${esc(dname(w.d.day,{weekday:'long',day:'numeric',month:'short'}))}<br><em>${hm(w.a)}–${hm(w.b)}</em>`;
     $('pickWhy').innerHTML=`<p class="sc">Score ${w.mean} · fish activity ${actWord(w.act).toLowerCase()}</p><p>${esc(cap(why(w)))} · ${esc(cond(w))}</p>`;
@@ -453,19 +491,52 @@ document.addEventListener('click',e=>{
     $('cap'+b.dataset.d).innerHTML=`<b>${String(h.hr).padStart(2,'0')}:00 · fish activity ${actWord(h.act).toLowerCase()} (${h.act}) · score ${h.score}${h.lvl==2?' · dangerous on open coast':h.lvl?' · rough':''}${h.lvl?` · sheltered spot ${h.shelter}`:''}</b> · ${esc([...h.risk,...h.good,...h.bad].join(', ')||'average')} · waves ${h.wave.toFixed(1)} m @ ${Math.round(h.per)} s, wind ${Math.round(h.wind)} kn (gusts ${Math.round(h.gust)}) · rain ${h.rainP??'?'}% chance${h.rain?`, ${h.rain.toFixed(1)} mm`:''}`}
 });
 
-function spotButtons(){
-  $('spots').innerHTML=Object.entries(SPOTS).map(([k,s])=>`<button data-spot="${k}" aria-pressed="${k==spot}">${s.name}</button>`).join('');
-  $('spots').querySelectorAll('button').forEach(b=>b.onclick=()=>{spot=b.dataset.spot;store.set('ff:spot',spot);spotButtons();load()});
+function noData(msg){
+  $('pickK').textContent=cur().name;$('pick').textContent=msg;$('pickWhy').textContent='Pick a place on the coast, or another spot.';
+  $('moreS').hidden=true;$('skip').innerHTML='';$('ov').innerHTML='';$('days').innerHTML='';
 }
+const CHECK='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const item=(attr,name,note,on)=>`<li><button ${attr}${on?' aria-current="true"':''}><span><b>${esc(name)}</b><small>${esc(note)}</small></span>${on?CHECK:''}</button></li>`;
+let found=[],qTimer=0,qSeq=0;
+function paintPicker(){
+  $('spotName').textContent=cur().name;
+  $('pre').innerHTML=Object.entries(SPOTS).map(([k,s])=>item(`data-spot="${k}"`,s.name,s.note,k==spot)).join('');
+  $('rec').innerHTML=recent.map(r=>item(`data-spot="${esc(r.id)}"`,r.name,r.note,r.id==spot)).join('');
+  $('recS').hidden=!recent.length;
+}
+function choose(k){spot=k;store.set('ff:spot',k);$('picker').close();paintPicker();load()}
+async function search(q){
+  const n=++qSeq;$('res').innerHTML='<li><p>Searching…</p></li>';
+  try{
+    const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=en&format=json`);
+    if(n!=qSeq)return; // a newer search started
+    found=j.results||[];
+    $('res').innerHTML=found.length?found.map((r,i)=>item(`data-res="${i}"`,r.name,[r.admin1,r.country].filter(Boolean).join(', '),false)).join(''):'<li><p>No places found</p></li>';
+  }catch(err){if(n==qSeq)$('res').innerHTML=`<li><p>Search failed (${esc(err.message)})</p></li>`}
+}
+$('q').oninput=e=>{const q=e.target.value.trim();clearTimeout(qTimer);
+  if(q.length<2){qSeq++;$('res').innerHTML='';return}
+  qTimer=setTimeout(()=>search(q),300)};
+$('spotBtn').onclick=()=>{paintPicker();$('picker').showModal()};
+$('pkX').onclick=()=>$('picker').close();
+$('picker').addEventListener('click',e=>{
+  if(e.target===$('picker'))return $('picker').close(); // backdrop
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.spot)choose(b.dataset.spot);
+  if(b.dataset.res!=null){const r=found[+b.dataset.res],id=`@${r.latitude.toFixed(3)},${r.longitude.toFixed(3)}`;
+    recent=[{id,name:r.name,note:[r.admin1,r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude,mlat:r.latitude,mlon:r.longitude,custom:1},...recent.filter(x=>x.id!=id)].slice(0,6);
+    store.set('ff:recent',recent);$('q').value='';$('res').innerHTML='';choose(id)}
+});
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.reason);return j}
 async function load(){
-  const s=SPOTS[spot],tz='&timezone=GMT&forecast_days=11&past_days=1';
+  const s=cur(),tz='&timezone=GMT&forecast_days=11&past_days=1';
   $('status').textContent='Loading forecast…';
   let data;
   try{
     const [wx,mar]=await Promise.all([
       getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,precipitation_probability,weather_code,cloud_cover&daily=sunrise,sunset&wind_speed_unit=kn${tz}`),
       getJSON(`https://marine-api.open-meteo.com/v1/marine?latitude=${s.mlat}&longitude=${s.mlon}&hourly=wave_height,wave_period,sea_level_height_msl,sea_surface_temperature${tz}`)]);
+    if(!mar.hourly.wave_height.some(v=>v!=null)){recent=recent.filter(r=>r.id!=spot);store.set('ff:recent',recent);$('status').textContent=s.name;return noData('No sea data here')}
     data={wx,mar,at:Date.now()};store.set('ff:'+spot,data);
   }catch(err){
     data=store.get('ff:'+spot);
@@ -473,7 +544,7 @@ async function load(){
   }
   D=build(data.wx,data.mar);render();
   const age=Math.round((Date.now()-data.at)/6e4);
-  $('status').textContent=`${SPOTS[spot].name} · updated ${age<2?'just now':age<120?age+' min ago':Math.round(age/60)+' h ago'}${age>=2?' (offline copy)':''} · all times GMT`;
+  $('status').textContent=`${s.name} · updated ${age<2?'just now':age<120?age+' min ago':Math.round(age/60)+' h ago'}${age>=2?' (offline copy)':''} · all times GMT${s.custom?' · tides calibrated for Casablanca, a rough guide here':''}`;
 }
 $('refresh').onclick=load;
 
@@ -487,7 +558,7 @@ $('refresh').onclick=load;
   console.assert(r.score==0&&r.shelter==0&&r.lvl==2,'thunder must be dangerous everywhere',r);
 })();
 
-spotButtons();load();
+paintPicker();load();
 }
 </script>
 </body>
